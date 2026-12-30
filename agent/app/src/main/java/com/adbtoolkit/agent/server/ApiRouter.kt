@@ -25,6 +25,7 @@ class ApiRouter(context: Context) {
 
     private val fileApi = FileApi(context)
     private val appApi = AppApi(context)
+    private val diagnostics = StorageDiagnostics(context)
     private val contactsApi = ContactsApi(context)
     private val smsApi = SmsApi(context)
     private val deviceApi = DeviceApi(context)
@@ -62,6 +63,11 @@ class ApiRouter(context: Context) {
                 )
             }
             Log.d(TAG, "Peer auth OK: $peerId → $path")
+        }
+
+        // Keep diagnostics behind the same token and peer checks as other data APIs.
+        if (path in StorageDiagnostics.routes) {
+            return diagnostics.handle(path, method, session.parms)
         }
 
         return when (domain) {
